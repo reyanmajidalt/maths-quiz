@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Math Quest - Fun Math Game</title>
+
+<meta name="description" content="Math Quest is a fun math quiz game with levels, XP, and challenges.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="YOUR_CODE_HERE">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(-45deg,
+        #0f0c29, #302b63, #24243e, #0f2027);
+    background-size: 400% 400%;
+    animation: bg 10s ease infinite;
+}
+
+@keyframes bg {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.gameBox {
+    width: 420px;
+    padding: 25px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0,255,255,0.2);
+}
+
+h1 { color: #00ffff; }
+
+#question {
+    font-size: 42px;
+    margin: 20px 0;
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #00ffff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00bcd4;
+}
+
+/* HUD */
+.hud {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 200px;
+}
+
+.hudBox {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+#xpContainer {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#xpBar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ffcc, #00aaff);
+    transition: width 0.5s ease;
+}
+
+.xpTitle {
+    font-size: 14px;
+    color: #00ffff;
+    margin-bottom: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hud">
+    <div class="hudBox">🎮 Level: <span id="level">Easy</span></div>
+    <div class="hudBox">📊 Next: <span id="progress">5</span></div>
+
+    <div class="xpTitle">⚡ XP</div>
+    <div id="xpContainer"><div id="xpBar"></div></div>
+
+    <div class="hudBox">🏆 Score: <span id="scoreLeft">0</span></div>
+</div>
+
+<div class="gameBox">
+    <h1>🎮 Math Quest</h1>
+
+    <div id="question">Loading...</div>
+
+    <input type="number" id="answer" placeholder="Enter answer">
+    <br>
+    <button onclick="checkAnswer()">Submit</button>
+
+    <p id="score">Score: 0</p>
+</div>
+
+<audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let score = 0;
+let correctAnswer;
+
+/* AUTOPLAY FIX */
+window.addEventListener("click", () => {
+    document.getElementById("music").play();
+});
+
+/* SOUNDS */
+function correctSound() {
+    new Audio("https://www.soundjay.com/buttons/sounds/button-09.mp3").play();
+}
+
+function wrongSound() {
+    new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3").play();
+}
+
+/* XP */
+function updateXP(limit) {
+    let xp = 0;
+
+    if (limit === 5) xp = (score / 5) * 100;
+    else if (limit === 10) xp = ((score - 5) / 5) * 100;
+    else xp = ((score - 10) / 10) * 100;
+
+    if (xp < 0) xp = 0;
+    if (xp > 100) xp = 100;
+
+    document.getElementById("xpBar").style.width = xp + "%";
+}
+
+/* QUESTION */
+function newQuestion() {
+
+    let max, level, next;
+
+    if (score < 5) {
+        max = 10;
+        level = "Easy";
+        next = 5;
+    } else if (score < 10) {
+        max = 20;
+        level = "Medium";
+        next = 10;
+    } else {
+        max = 50;
+        level = "Hard";
+        next = "MAX";
+    }
+
+    document.getElementById("level").innerText = level;
+
+    let left = (next === "MAX") ? "MAX" : (next - score);
+    document.getElementById("progress").innerText = left;
+
+    updateXP(next);
+
+    document.getElementById("scoreLeft").innerText = score;
+
+    let a = Math.floor(Math.random() * max) + 1;
+    let b = Math.floor(Math.random() * max) + 1;
+
+    let type = Math.floor(Math.random() * 3);
+
+    if (type === 0) {
+        document.getElementById("question").innerText = a + " + " + b;
+        correctAnswer = a + b;
+    } else if (type === 1) {
+        if (a < b) [a, b] = [b, a];
+        document.getElementById("question").innerText = a + " - " + b;
+        correctAnswer = a - b;
+    } else {
+        document.getElementById("question").innerText = a + " × " + b;
+        correctAnswer = a * b;
+    }
+}
+
+/* CHECK */
+function checkAnswer() {
+    let user = Number(document.getElementById("answer").value);
+
+    if (user === correctAnswer) {
+        correctSound();
+        score++;
+        document.getElementById("score").innerText = "Score: " + score;
+        document.getElementById("scoreLeft").innerText = score;
+        document.getElementById("answer").value = "";
+        newQuestion();
+    } else {
+        wrongSound();
+        alert("Wrong! Restarting...");
+        score = 0;
+        document.getElementById("score").innerText = "Score: 0";
+        document.getElementById("scoreLeft").innerText = 0;
+        document.getElementById("answer").value = "";
+        newQuestion();
+    }
+}
+
+newQuestion();
+</script>
+
+</body>
+</html>
